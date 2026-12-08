@@ -185,6 +185,13 @@ async function finish(reason) {
   }
 }
 
+/** Иван 08.12: the short intro video (media/intro-video.js) plays first; the intro's own clock starts when it ends. */
+export function afterVideo(fn, w = typeof window !== 'undefined' ? window : null) {
+  const v = w && w.KoloIntroVideo;
+  if (v && v.done && typeof v.done.then === 'function') v.done.then(() => { if (!state.finished) fn(); });
+  else fn();
+}
+
 function armPace(s) {
   clearTimers();
   const schedule = scheduleFor(state.visit);
@@ -280,7 +287,7 @@ export async function start(opts = {}) {
   window.addEventListener('keydown', onKey);
 
   const autoPace = opts.autoPace !== false;
-  if (autoPace) armPace(s);
+  if (autoPace) afterVideo(() => armPace(s));
 
   document.documentElement.classList.add('intro-ready');
   return getState();
