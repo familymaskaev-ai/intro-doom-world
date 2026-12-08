@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
   <meta name="color-scheme" content="dark"/>
   <title>Doom World</title>
+  <!-- Иван 08.12: вместо отдельного 6-секундного ролика — то же видео по кругу на весь экран, пока страница грузится
+       (media/world-video.js, копия из game1), потом плавно гаснет и начинается интро -->
+  <script src="media/world-video.js" data-world="doom" data-auto="load" data-min="1500" data-src="media/loop-doom.mp4" data-src-tall="media/loop-doom-tall.mp4" data-poster="media/loop-doom.jpg" data-poster-tall="media/loop-doom-tall.jpg"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet"/>
@@ -50,8 +53,6 @@
 
     <footer class="intro-foot">intro-doom-world · before doom arena · ~1.5–2 min · always Skip</footer>
   </main>
-  <!-- Иван 08.12: короткое видео-интро (6 с) перед интро, один раз за заход, «Пропустить» (media/intro-video.js) -->
-  <script src="media/intro-video.js" data-src="media/intro-doom.mp4" data-poster="media/intro-doom.jpg"></script>
   <!-- Поправка 3: the splash between worlds with the four avatars, and the fade in on arrival (kolo-core packages/kolo-ui) -->
   <script src="src/kolo-ui.js"></script>
   <script type="module" src="src/intro.js"></script>
