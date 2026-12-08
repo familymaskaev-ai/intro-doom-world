@@ -33,6 +33,33 @@ const TYPES = {
   ".bin": "application/octet-stream",
 };
 
+// Иван 08.12 (видео-интро): Safari на iPhone играет видео, только если сервер отдаёт файл кусками (Range → 206).
+// "bytes=a-b" / "bytes=a-" / "bytes=-n" → { start, end }; без заголовка — null; кусок за концом файла — "bad" (416).
+export function byteRange(header, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(header || "").trim());
+  if (!m || (m[1] === "" && m[2] === "")) return null;
+  let start, end;
+  if (m[1] === "") { start = Math.max(0, size - Number(m[2])); end = size - 1; }
+  else { start = Number(m[1]); end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1); }
+  if (!(start <= end) || start >= size) return "bad";
+  return { start, end };
+}
+
+/** Sends the whole body (200) or the asked piece (206), always saying that pieces are welcome. */
+export function sendBody(req, res, headers, body) {
+  const r = byteRange(req.headers && req.headers.range, body.length);
+  if (r === "bad") {
+    res.writeHead(416, { "content-range": `bytes */${body.length}` });
+    return res.end();
+  }
+  if (!r) {
+    res.writeHead(200, { ...headers, "accept-ranges": "bytes", "content-length": body.length });
+    return res.end(req.method === "HEAD" ? undefined : body);
+  }
+  res.writeHead(206, { ...headers, "accept-ranges": "bytes", "content-range": `bytes ${r.start}-${r.end}/${body.length}`, "content-length": r.end - r.start + 1 });
+  res.end(req.method === "HEAD" ? undefined : body.subarray(r.start, r.end + 1));
+}
+
 export function createStaticServer(root) {
   const base = path.resolve(root);
   return http.createServer((req, res) => {
@@ -54,8 +81,7 @@ export function createStaticServer(root) {
         res.writeHead(err.code === "ENOENT" || err.code === "EISDIR" ? 404 : 500);
         return res.end(err.code === "ENOENT" || err.code === "EISDIR" ? "Not found" : "Error");
       }
-      res.writeHead(200, { "content-type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream", "cache-control": "no-cache" });
-      res.end(data);
+      sendBody(req, res, { "content-type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream", "cache-control": "no-cache" }, data);
     });
   });
 }
