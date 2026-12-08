@@ -10,28 +10,35 @@ import { byteRange, createStaticServer } from '../scripts/serve.mjs';
 const root = new URL('../', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, root));
 
-it('the video, its poster and the player are in media/ and small enough for a phone', () => {
-  const mp4 = read('media/intro-doom.mp4');
-  assert.ok(mp4.length > 200_000 && mp4.length < 4_000_000, 'mp4 ' + mp4.length + ' bytes');
-  assert.equal(mp4.subarray(4, 8).toString('latin1'), 'ftyp');
-  // faststart: the index (moov) comes before the picture (mdat), so playback starts before the whole file arrives
-  const s = mp4.toString('latin1');
-  assert.ok(s.indexOf('moov') < s.indexOf('mdat'));
-  assert.ok(read('media/intro-doom.jpg').length < 400_000);
+// Иван 08.12 (второй заход): вместо 6-секундного ролика отдельным шагом — та же картинка бесшовной петлёй на весь экран,
+// пока страница грузится (media/world-video.js, копия из game1); потом гаснет, и часы интро идут (afterVideo).
+it('the loop, its posters and the player are in media/ and small enough for a phone', () => {
+  for (const [f, max] of [['media/loop-doom.mp4', 4_500_000], ['media/loop-doom-tall.mp4', 2_600_000]]) {
+    const mp4 = read(f);
+    assert.ok(mp4.length > 300_000 && mp4.length < max, f + ' ' + mp4.length);
+    assert.equal(mp4.subarray(4, 8).toString('latin1'), 'ftyp');
+    const s = mp4.toString('latin1');
+    assert.ok(s.indexOf('moov') < s.indexOf('mdat'), f + ' faststart');
+  }
+  assert.ok(read('media/loop-doom.jpg').length < 400_000);
+  assert.ok(read('media/loop-doom-tall.jpg').length < 250_000);
 });
 
-it('the page loads the player before the intro, with this world\'s video', () => {
+it('the page loads the loop first in <head>, goes on by itself when loaded, and no longer has the 6-second step', () => {
   const html = read('index.html').toString();
-  const tag = html.indexOf('src="media/intro-video.js" data-src="media/intro-doom.mp4"');
+  const tag = html.indexOf('src="media/world-video.js" data-world="doom" data-auto="load"');
   assert.ok(tag > 0);
-  assert.ok(tag < html.indexOf('src/intro.js'));
+  assert.ok(tag < html.indexOf('</head>'));
+  assert.ok(!html.includes('src="media/intro-video.js"'));
 });
 
-it('the player: muted + playsinline (phones), Skip / Пропустить, sound button, page goes on after an error', () => {
-  const js = read('media/intro-video.js').toString();
-  for (const w of ['playsinline', 'v.muted = true', 'Пропустить', "'Skip'", 'Звук', "'error', close", "'ended', close", 'Escape']) {
+it('the player: muted looping cover video (no strip on a phone held upright), a narrow file for portrait, no Skip', () => {
+  const js = read('media/world-video.js').toString();
+  for (const w of ['kolo-world-video 1', 'v.loop = true', 'v.muted = true', 'playsinline', 'object-fit:cover', 'data-src-tall', "auto === 'load'", 'KoloIntroVideo']) {
     assert.ok(js.includes(w), w);
   }
+  assert.ok(!js.includes('object-fit:contain'));
+  new Function(js);
 });
 
 it('the intro clock waits for the video to end', async () => {
