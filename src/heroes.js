@@ -35,17 +35,57 @@ export function mountHeroes(mount, opts = {}) {
         </figure>`).join('')}
       </div>
       <p class="hero-name" aria-hidden="true"></p>
+      <p class="hero-note" aria-live="polite"></p>
       <div class="holo-flicker"></div>
     </div>`;
   const stage = mount.querySelector('.heroes-stage');
   const figs = [...stage.querySelectorAll('.hero')];
   const label = stage.querySelector('.hero-name');
+  const note = stage.querySelector('.hero-note');
   let k = Math.max(0, Math.min(n - 1, opts.start || 0));
   const show = () => {
     figs.forEach((f, i) => f.classList.toggle('on', i === k));
     const h = list[k];
     if (h) label.textContent = ru ? h.name.ru : h.name.en;
   };
+  // Авто: игры 11.12 — героя можно тронуть: он выходит в свет, а под именем — что это за герой
+  // (аватар можно выбрать себе). Пока игрок смотрит, луч сам не идёт дальше.
+  let heldUntil = 0;
+  const NOTE = {
+    avatar: { ru: 'Этот облик можно выбрать себе', en: 'You can pick this look for yourself' },
+    julien: { ru: 'Гид города, ИИ — он встретит тебя на Площади', en: 'The city guide, an AI — he meets you on the Square' },
+  };
+  figs.forEach((f, i) => {
+    f.tabIndex = 0;
+    f.setAttribute('role', 'button');
+    const h = list[i];
+    f.setAttribute('aria-label', h ? (ru ? h.name.ru : h.name.en) : '');
+    const pick = () => {
+      k = i;
+      heldUntil = Date.now() + 7000;
+      show();
+      const t = NOTE[h && h.id === 'julien' ? 'julien' : 'avatar'];
+      note.textContent = ru ? t.ru : t.en;
+      note.classList.remove('on');
+      void note.offsetWidth;
+      note.classList.add('on');
+    };
+    f.pick = pick;
+    f.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
+  // the figures overlap in the row (the one in the light is on top), so a tap goes to the figure whose middle is
+  // nearest to the finger, not to whichever picture happens to lie on top there
+  stage.querySelector('.heroes-row').addEventListener('click', (e) => {
+    let best = null;
+    let bestD = Infinity;
+    for (const f of figs) {
+      if (f.hidden) continue;
+      const b = f.getBoundingClientRect();
+      const d = Math.abs(b.left + b.width / 2 - e.clientX);
+      if (d < bestD) { bestD = d; best = f; }
+    }
+    if (best) best.pick();
+  });
   // the spotlight walks along the row; images that fail to load step out of the row
   figs.forEach((f) => {
     const img = f.querySelector('img');
@@ -56,6 +96,8 @@ export function mountHeroes(mount, opts = {}) {
   if (n > 1 && !reduce) {
     const timer = setInterval(() => {
       if (!stage.isConnected) return clearInterval(timer);
+      if (Date.now() < heldUntil) return;
+      note.classList.remove('on');
       for (let step = 0; step < n; step++) {
         k = (k + 1) % n;
         if (!figs[k].hidden) break;

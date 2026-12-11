@@ -101,7 +101,7 @@ describe('strings from game3 c045dc3', () => {
     ];
     for (const b of en.beats) {
       assert.ok(
-        allowed.includes(b.line) || allowed.includes(b.thought) || b.line === en.beats[0].line || b.thought === 'Skip' || b.line.includes('ten lives') || b.line.includes('arena') || b.line.includes('WASD'),
+        allowed.includes(b.line) || allowed.includes(b.thought) || b.line === en.beats[0].line || b.thought === 'Skip' || b.line.includes('ten lives') || b.line.includes('arena') || b.line.includes('WASD') || b.line.includes('stick'),
         `unexpected beat line: ${b.line}`
       );
     }
@@ -174,5 +174,17 @@ describe('bridge → game3', () => {
     const u = readUrls(null);
     assert.ok(u.coreUrl);
     assert.equal(u.doomIntroUrl, 'http://localhost:4174/');
+  });
+});
+
+describe('Авто: игры 11.12 — подсказка управления как в игре', () => {
+  it('keyboard hint matches game3 newcomer hints, touch shows the stick', () => {
+    const pc = stringsFor('ru', 'first');
+    const phone = stringsFor('ru', 'first', true);
+    assert.match(pc.beats[2].line, /WASD/);
+    assert.doesNotMatch(pc.beats[2].line, /special-save|1–0/);
+    assert.match(phone.beats[2].line, /стик ходьбы/);
+    assert.doesNotMatch(phone.beats[2].line, /WASD/);
+    assert.match(stringsFor('en', 'first', true).beats[2].line, /stick to move/);
   });
 });

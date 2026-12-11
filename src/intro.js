@@ -86,6 +86,15 @@ function clearTimers() {
   timers = [];
 }
 
+/** Phone or tablet (no mouse): the intro shows the on-screen controls of Doom, not the keyboard. */
+export function isTouch() {
+  try {
+    return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
+  } catch {
+    return false;
+  }
+}
+
 export function applyBeat(root, s, beatIndex) {
   const beat = (s.beats && s.beats[beatIndex]) || s.beats[0];
   const set = (sel, text, attr) => {
@@ -257,7 +266,7 @@ export async function start(opts = {}) {
   if (opts.navigate) navigate = opts.navigate;
   if (opts.onFinish) onFinish = opts.onFinish;
 
-  const s = stringsFor(state.lang, state.visit);
+  const s = stringsFor(state.lang, state.visit, isTouch());
   applyBeat(document, s, 0);
 
   const stage = $('#holo-mount');
