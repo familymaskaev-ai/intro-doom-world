@@ -21,3 +21,14 @@ test('every hero has a Russian and an English name and a picture that is in the 
   for (const id of ['gold', 'steel', 'copper', 'violet']) assert.ok(rows.some((r) => r[1] === id), id);
   assert.doesNotMatch(src, /fresco/i, 'Fresco is never shown as a player avatar');
 });
+
+test('Авто: игры 11.12 — героя можно тронуть: он выходит в свет и подписан, луч ждёт', () => {
+  const src = read('src/heroes.js');
+  assert.match(src, /class="hero-note" aria-live="polite"/);
+  assert.match(src, /addEventListener\('click', \(e\) => \{/);
+  assert.match(src, /best\.pick\(\)/);
+  assert.match(src, /if \(Date\.now\(\) < heldUntil\) return;/);
+  assert.match(src, /Этот облик можно выбрать себе/);
+  const css = read('css/intro.css');
+  assert.match(css, /\.hero-note\.on \{ opacity: 1;/);
+});

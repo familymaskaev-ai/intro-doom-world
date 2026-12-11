@@ -12,8 +12,9 @@ import { L } from './i18n.js';
  * Beats only reorder/reuse game3 strings (dwell comes from pace.js).
  * @param {'en'|'ru'} lang
  * @param {VisitMode} mode
+ * @param {boolean} [touch] phone / tablet: show the on-screen controls instead of the keyboard
  */
-export function stringsFor(lang, mode) {
+export function stringsFor(lang, mode, touch = false) {
   const t = (en, ru) => L(lang, en, ru);
   const first = mode !== 'return';
 
@@ -27,10 +28,17 @@ export function stringsFor(lang, mode) {
     'One arena under the plaza — walk the halls, clear the creatures, come back alive.',
     'Одна арена под площадью — пройдите залы, зачистите тварей, вернитесь живыми.'
   );
-  const hint = t(
-    'WASD — move · mouse — look · click / Space — shoot · 1–0 / scroll — weapon · P — special-save · Esc — release mouse',
-    'WASD — ходьба · мышь — взгляд · клик / пробел — выстрел · 1–0 / колёсико — оружие · P — special-save · Esc — отпустить мышь'
-  );
+  // Авто: игры 11.12 — управление как в самой игре сейчас (game3 js/i18n.js newcomerHints / newcomerHintsTouch):
+  // старая строка обещала «1–0» и «P — special-save», которых уже нет, а на телефоне показывала клавиатуру.
+  const hint = touch
+    ? t(
+      'Left thumb: stick to move · right: swipe to aim · FIRE shoots · R reload · ⇄ next weapon · » dash. Pause and settings are in the menu.',
+      'Левый палец — стик ходьбы · правый — свайп, чтобы целиться · ОГОНЬ — выстрел · R — перезарядка · ⇄ — смена оружия · » — рывок. Пауза и настройки — в меню.'
+    )
+    : t(
+      'Move with WASD · mouse look · click shoot (hold for the rifle) · 1 knife, 2 pistol, 3 rifle or mouse wheel · R reload · Shift run · F door · Esc pause.',
+      'Ходьба WASD · мышь — взгляд · клик — выстрел (автомат — держать) · 1 нож, 2 пистолет, 3 автомат или колесо мыши · R — перезарядка · Shift — бег · F — дверь · Esc — пауза.'
+    );
   const greetReturnTitle = t('Back again', 'Снова здесь');
   const greetReturn = t(
     'Welcome back. Same arena, your lives and XP wait on the account. Skip to play.',
