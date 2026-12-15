@@ -430,6 +430,9 @@ html.intro-leaving .intro {
   .intro-main { grid-template-columns: minmax(200px, 0.8fr) minmax(300px, 1.2fr); align-items: start; gap: 18px; }
   #holo-mount { min-height: 0; }
   .holo-stage, .heroes-stage { height: calc(100dvh - 90px); max-height: 300px; }
+  /* Авто: игры 15.12 — телефон боком: ряд героев шириной в свою колонку, иначе крайние (и тот, что в свете) уходили под карточку */
+  .heroes-stage { width: 100%; }
+  .heroes-row { --gap: 40%; }
   .panel { padding: 10px 14px 12px; }
   .panel .kh { font-size: 11px; margin-bottom: 2px; }
   .panel h2 { font-size: 22px; }
