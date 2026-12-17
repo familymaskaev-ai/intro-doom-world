@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { L, normalizeLang, resolveLang, rememberLang } from '../src/i18n.js';
 import { stringsFor, RETURN_GREETING_SLOT } from '../src/strings.js';
 import {
@@ -72,15 +73,41 @@ describe('pace ~1.5–2 min (not 6 min film)', () => {
 });
 
 describe('strings from game3 c045dc3', () => {
-  it('first visit uses tester welcome (ru and en)', () => {
+  it('first visit welcomes the player to the Citadel (ru and en)', () => {
     const en = stringsFor('en', 'first');
     const ru = stringsFor('ru', 'first');
     assert.match(en.line, /ten lives|Skip when ready/i);
     assert.match(ru.line, /десять жизней|Пропустите/);
-    assert.match(en.title, /Welcome, tester/);
-    assert.match(ru.title, /Добро пожаловать, тестер/);
+    assert.equal(en.title, 'Welcome to the Citadel');
+    assert.equal(ru.title, 'Добро пожаловать в Цитадель');
+    assert.equal(en.sub, 'The Arena beneath Zero Square');
+    assert.equal(ru.sub, 'Арена под Площадью Нуля');
+    assert.equal(en.brandSub, en.sub);
+    assert.equal(ru.brandSub, ru.sub);
+    // The old heading was repeated in the line under the title. That slot stays empty.
+    assert.equal(en.who, '');
+    assert.equal(ru.who, '');
+    assert.equal(en.beats[0].title, en.title);
+    assert.equal(ru.beats[0].title, ru.title);
     assert.equal(en.beats.length, 4);
     assert.equal(ru.beats.length, 4);
+
+    const visible = [en, ru].flatMap((s) => [
+      s.brand, s.brandSub, s.who, s.title, s.sub, s.line, s.thought,
+      s.continue, s.skip, s.skipAria, s.skipping, s.doneNoNext,
+      ...s.beats.flatMap((b) => [b.title, b.line, b.thought])
+    ]);
+    assert.doesNotMatch(visible.join('\n'), /tester|тестер|doom-world/i);
+  });
+
+  it('the page a player sees has no tester scaffold and no service slug', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const shown = html
+      .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '')
+      .replace(/<[^>]+>/g, ' ');
+    assert.doesNotMatch(shown, /тестер|tester|doom-world/i);
+    assert.match(shown, /Welcome to the Citadel/);
+    assert.match(shown, /The Arena beneath Zero Square/);
   });
 
   it('return visit uses short game3 return copy', () => {
