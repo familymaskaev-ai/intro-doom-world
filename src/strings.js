@@ -1,6 +1,7 @@
 /**
  * Copy taken from game3-doom-world @ c045dc3 (js/i18n.js: greet*, title, tagline, hint, skip).
- * Ivan will refine later — do not invent new plot beats.
+ * Ivan approved the opening on 2026-12-17: Citadel welcome, arena subtitle.
+ * Do not invent other plot beats.
  */
 
 import { L } from './i18n.js';
@@ -18,7 +19,8 @@ export function stringsFor(lang, mode, touch = false) {
   const t = (en, ru) => L(lang, en, ru);
   const first = mode !== 'return';
 
-  const greetFirstTitle = t('Welcome, tester', 'Добро пожаловать, тестер');
+  const greetFirstTitle = t('Welcome to the Citadel', 'Добро пожаловать в Цитадель');
+  const arenaSub = t('The Arena beneath Zero Square', 'Арена под Площадью Нуля');
   const greetFirst = t(
     'Short briefing: ten lives, original foes, weapons from your Maskaevcity account. Skip when ready.',
     'Коротко: десять жизней, свои враги, оружие с аккаунта Maskaevcity. Пропустите, когда готовы.'
@@ -61,10 +63,10 @@ export function stringsFor(lang, mode, touch = false) {
 
   return {
     brand: doomTitle,
-    brandSub: t('doom-world', 'doom-world'),
-    who: greetFirstTitle,
+    brandSub: arenaSub,
+    who: '',
     title: head.title,
-    sub: t('doom-world', 'doom-world'),
+    sub: arenaSub,
     line: head.line,
     thought: head.thought,
     beats,
@@ -73,7 +75,7 @@ export function stringsFor(lang, mode, touch = false) {
     skipAria: t('Skip intro', 'Пропустить вступление'),
     skipping: t('Skipping…', 'Пропускаем…'),
     doneNoNext: t(
-      'Intro finished. Set ?next= to the game3 doom-world URL.',
+      'Intro finished. Set ?next= to the game3 arena URL.',
       'Интро закончено. Укажите ?next= — адрес арены (game3).'
     ),
   };
